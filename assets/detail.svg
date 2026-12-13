@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="595" viewBox="0 0 680 595" role="img" aria-labelledby="title desc">
+<title id="title">GTM funnel and first-touch SLA tradeoff</title>
+<desc id="desc">At 25% capacity, intent priority improves the total SLA breach rate from 45.73% to 19.98%, while the lowest-intent cohort worsens. The funnel shows FIFO progression.</desc>
+<rect x="0" y="0" width="680" height="595" fill="#F4ECDB"/>
+<text x="36" y="41" fill="#604D73" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="650" text-anchor="start" letter-spacing="2">FUNNEL &amp; FIRST-TOUCH SLA</text>
+<text x="644" y="41" fill="#604D73" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end" letter-spacing="0">25% capacity</text>
+<line x1="36" y1="59" x2="644" y2="59" stroke="#C9C0B4" stroke-width="1"/>
+<text x="36" y="109" fill="#17243A" font-family="Georgia, Times New Roman, serif" font-size="30" font-weight="400" text-anchor="start" letter-spacing="0">The FIFO funnel narrows</text>
+<text x="36" y="149" fill="#334257" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start" letter-spacing="0">Lead</text>
+<rect x="184" y="137" width="365.0" height="12" fill="#536B80"/>
+<text x="644" y="149" fill="#17243A" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="end" letter-spacing="0">12,000</text>
+<text x="36" y="182" fill="#334257" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start" letter-spacing="0">First touch</text>
+<rect x="184" y="170" width="328.65208333333334" height="12" fill="#536B80"/>
+<text x="644" y="182" fill="#17243A" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="end" letter-spacing="0">10,805</text>
+<text x="36" y="215" fill="#334257" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start" letter-spacing="0">Qualified</text>
+<rect x="184" y="203" width="112.785" height="12" fill="#536B80"/>
+<text x="644" y="215" fill="#17243A" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="end" letter-spacing="0">3,708</text>
+<text x="36" y="248" fill="#334257" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start" letter-spacing="0">Opportunity</text>
+<rect x="184" y="236" width="62.354166666666664" height="12" fill="#536B80"/>
+<text x="644" y="248" fill="#17243A" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="end" letter-spacing="0">2,050</text>
+<text x="36" y="281" fill="#334257" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start" letter-spacing="0">Won</text>
+<rect x="184" y="269" width="18.52375" height="12" fill="#536B80"/>
+<text x="644" y="281" fill="#17243A" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="end" letter-spacing="0">609</text>
+<line x1="36" y1="304" x2="644" y2="304" stroke="#C9C0B4" stroke-width="1"/>
+<text x="36" y="349" fill="#17243A" font-family="Georgia, Times New Roman, serif" font-size="30" font-weight="400" text-anchor="start" letter-spacing="0">Intent priority shifts who waits</text>
+<text x="36" y="381" fill="#334257" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="start" letter-spacing="0">Assessed SLA breach rate</text>
+<text x="454" y="381" fill="#334257" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start" letter-spacing="0">FIFO</text>
+<text x="644" y="381" fill="#604D73" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="400" text-anchor="end" letter-spacing="0">Intent priority</text>
+<text x="36" y="427" fill="#334257" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start" letter-spacing="0">Overall</text>
+<line x1="200" y1="422" x2="425" y2="422" stroke="#C9C0B4" stroke-width="1"/>
+<line x1="302.8925" y1="422" x2="244.95499999999998" y2="422" stroke="#536B80" stroke-width="2"/>
+<circle cx="302.8925" cy="422" r="5" fill="#536B80"/>
+<circle cx="244.95499999999998" cy="422" r="6" fill="#604D73"/>
+<text x="503" y="428" fill="#17243A" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="end" letter-spacing="0">45.73%</text>
+<text x="644" y="428" fill="#604D73" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="650" text-anchor="end" letter-spacing="0">19.98%</text>
+<text x="36" y="472" fill="#334257" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start" letter-spacing="0">Lowest intent</text>
+<line x1="200" y1="467" x2="425" y2="467" stroke="#C9C0B4" stroke-width="1"/>
+<line x1="304.445" y1="467" x2="320.4425" y2="467" stroke="#536B80" stroke-width="2"/>
+<circle cx="304.445" cy="467" r="5" fill="#536B80"/>
+<circle cx="320.4425" cy="467" r="6" fill="#604D73"/>
+<text x="503" y="473" fill="#17243A" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="end" letter-spacing="0">46.42%</text>
+<text x="644" y="473" fill="#604D73" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="650" text-anchor="end" letter-spacing="0">53.53%</text>
+<text x="36" y="517" fill="#334257" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start" letter-spacing="0">Highest intent</text>
+<line x1="200" y1="512" x2="425" y2="512" stroke="#C9C0B4" stroke-width="1"/>
+<line x1="304.03999999999996" y1="512" x2="200.2925" y2="512" stroke="#536B80" stroke-width="2"/>
+<circle cx="304.03999999999996" cy="512" r="5" fill="#536B80"/>
+<circle cx="200.2925" cy="512" r="6" fill="#604D73"/>
+<text x="503" y="518" fill="#17243A" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="end" letter-spacing="0">46.24%</text>
+<text x="644" y="518" fill="#604D73" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="650" text-anchor="end" letter-spacing="0">0.13%</text>
+<text x="36" y="572" fill="#334257" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="400" text-anchor="start" letter-spacing="0">Absolute rates · 0–100% scale · 1,195 open leads under either policy</text>
+</svg>

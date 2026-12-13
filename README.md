@@ -1,6 +1,14 @@
 # GTM Intelligence & Funnel Diagnostics
 
-This project asks what a GTM operations team should change when lead queues build and first-touch SLAs slip. It replays the prototype cohort of 12,000 leads across 600 synthetic accounts and 30 sellers over 90 days. PostgreSQL queries turn that replay into funnel, seller capacity, and SLA diagnostics. The Excel workbook brings the results together for review.
+Where should a GTM team intervene when sellers fall behind on first touches?
+
+![FIFO backlog by capacity, highlighting the concentration among five sellers](assets/study.svg)
+
+PostgreSQL analyzes a 90-day replay of 12,000 leads across 600 synthetic accounts and 30 sellers. The Excel workbook brings the funnel, capacity, and SLA results together.
+
+At 25% capacity, two policies leave the same backlog. Intent priority lowers overall SLA breaches while the lowest-intent cohort fares worse.
+
+![Funnel progression and first-touch SLA differences for FIFO and intent priority at 25% capacity](assets/detail.svg)
 
 ## Reproduce
 
