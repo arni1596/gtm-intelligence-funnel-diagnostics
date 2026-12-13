@@ -1,0 +1,12 @@
+test,passed
+Prototype cohort dimensions,t
+Single outcome per scenario and lead,t
+First touch follows arrival,t
+Daily capacity is not exceeded,t
+Daily backlog stays nonnegative,t
+Expired backlog stays between zero and total open backlog,t
+Horizon unworked leads match end-of-day backlog,t
+Horizon SLA partitions reconcile,t
+Weekly cohorts cover all leads,t
+Funnel counts reconcile to scenario summaries,t
+Cumulative due-day breaches match horizon breaches,t

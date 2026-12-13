@@ -1,0 +1,71 @@
+scenario_id,dimension,cohort,leads,met,breached,pending,sla_breach_rate,p95_wait_days
+015_fifo,Intent band,Q1 · 0–<0.25,2966,88,2833,45,0.9699,43.00
+015_fifo,Intent band,Q2 · 0.25–<0.50,2976,77,2859,40,0.9738,43.00
+015_fifo,Intent band,Q3 · 0.50–<0.75,2989,95,2858,36,0.9678,41.00
+015_fifo,Intent band,Q4 · 0.75–1.00,3069,87,2955,27,0.9714,45.00
+015_fifo,Segment,Enterprise,1072,14,1058,0,0.9869,40.00
+015_fifo,Segment,Midmarket,3679,103,3536,40,0.9717,43.00
+015_fifo,Segment,SMB,7249,230,6911,108,0.9678,43.00
+015_intent,Intent band,Q1 · 0–<0.25,2966,40,2881,45,0.9863,15.20
+015_intent,Intent band,Q2 · 0.25–<0.50,2976,470,2471,35,0.8402,31.80
+015_intent,Intent band,Q3 · 0.50–<0.75,2989,1842,1128,19,0.3798,8.00
+015_intent,Intent band,Q4 · 0.75–1.00,3069,2864,199,6,0.0650,1.00
+015_intent,Segment,Enterprise,1072,402,670,0,0.6250,11.70
+015_intent,Segment,Midmarket,3679,1622,2025,32,0.5553,9.30
+015_intent,Segment,SMB,7249,3192,3984,73,0.5552,11.00
+025_fifo,Intent band,Q1 · 0–<0.25,2966,1572,1362,32,0.4642,19.00
+025_fifo,Intent band,Q2 · 0.25–<0.50,2976,1597,1354,25,0.4588,19.00
+025_fifo,Intent band,Q3 · 0.50–<0.75,2989,1647,1313,29,0.4436,18.00
+025_fifo,Intent band,Q4 · 0.75–1.00,3069,1638,1409,22,0.4624,20.00
+025_fifo,Segment,Enterprise,1072,413,659,0,0.6147,19.00
+025_fifo,Segment,Midmarket,3679,2005,1647,27,0.4510,20.00
+025_fifo,Segment,SMB,7249,4036,3132,81,0.4369,19.00
+025_intent,Intent band,Q1 · 0–<0.25,2966,1363,1570,33,0.5353,13.00
+025_intent,Intent band,Q2 · 0.25–<0.50,2976,2246,714,16,0.2412,7.00
+025_intent,Intent band,Q3 · 0.50–<0.75,2989,2881,98,10,0.0329,1.00
+025_intent,Intent band,Q4 · 0.75–1.00,3069,3065,4,0,0.0013,0.00
+025_intent,Segment,Enterprise,1072,790,282,0,0.2631,4.40
+025_intent,Segment,Midmarket,3679,2934,730,15,0.1992,4.50
+025_intent,Segment,SMB,7249,5831,1374,44,0.1907,5.00
+050_fifo,Intent band,Q1 · 0–<0.25,2966,2954,9,3,0.0030,0.00
+050_fifo,Intent band,Q2 · 0.25–<0.50,2976,2967,8,1,0.0027,0.00
+050_fifo,Intent band,Q3 · 0.50–<0.75,2989,2981,4,4,0.0013,0.00
+050_fifo,Intent band,Q4 · 0.75–1.00,3069,3067,2,0,0.0007,0.00
+050_fifo,Segment,Enterprise,1072,1050,22,0,0.0205,0.00
+050_fifo,Segment,Midmarket,3679,3678,1,0,0.0003,0.00
+050_fifo,Segment,SMB,7249,7241,0,8,0.0000,0.00
+050_intent,Intent band,Q1 · 0–<0.25,2966,2910,50,6,0.0169,0.00
+050_intent,Intent band,Q2 · 0.25–<0.50,2976,2975,1,0,0.0003,0.00
+050_intent,Intent band,Q3 · 0.50–<0.75,2989,2989,0,0,0.0000,0.00
+050_intent,Intent band,Q4 · 0.75–1.00,3069,3069,0,0,0.0000,0.00
+050_intent,Segment,Enterprise,1072,1058,14,0,0.0131,0.00
+050_intent,Segment,Midmarket,3679,3667,12,0,0.0033,0.00
+050_intent,Segment,SMB,7249,7218,25,6,0.0035,0.00
+100_fifo,Intent band,Q1 · 0–<0.25,2966,2966,0,0,0.0000,0.00
+100_fifo,Intent band,Q2 · 0.25–<0.50,2976,2976,0,0,0.0000,0.00
+100_fifo,Intent band,Q3 · 0.50–<0.75,2989,2989,0,0,0.0000,0.00
+100_fifo,Intent band,Q4 · 0.75–1.00,3069,3069,0,0,0.0000,0.00
+100_fifo,Segment,Enterprise,1072,1072,0,0,0.0000,0.00
+100_fifo,Segment,Midmarket,3679,3679,0,0,0.0000,0.00
+100_fifo,Segment,SMB,7249,7249,0,0,0.0000,0.00
+100_intent,Intent band,Q1 · 0–<0.25,2966,2966,0,0,0.0000,0.00
+100_intent,Intent band,Q2 · 0.25–<0.50,2976,2976,0,0,0.0000,0.00
+100_intent,Intent band,Q3 · 0.50–<0.75,2989,2989,0,0,0.0000,0.00
+100_intent,Intent band,Q4 · 0.75–1.00,3069,3069,0,0,0.0000,0.00
+100_intent,Segment,Enterprise,1072,1072,0,0,0.0000,0.00
+100_intent,Segment,Midmarket,3679,3679,0,0,0.0000,0.00
+100_intent,Segment,SMB,7249,7249,0,0,0.0000,0.00
+125_fifo,Intent band,Q1 · 0–<0.25,2966,2966,0,0,0.0000,0.00
+125_fifo,Intent band,Q2 · 0.25–<0.50,2976,2976,0,0,0.0000,0.00
+125_fifo,Intent band,Q3 · 0.50–<0.75,2989,2989,0,0,0.0000,0.00
+125_fifo,Intent band,Q4 · 0.75–1.00,3069,3069,0,0,0.0000,0.00
+125_fifo,Segment,Enterprise,1072,1072,0,0,0.0000,0.00
+125_fifo,Segment,Midmarket,3679,3679,0,0,0.0000,0.00
+125_fifo,Segment,SMB,7249,7249,0,0,0.0000,0.00
+125_intent,Intent band,Q1 · 0–<0.25,2966,2966,0,0,0.0000,0.00
+125_intent,Intent band,Q2 · 0.25–<0.50,2976,2976,0,0,0.0000,0.00
+125_intent,Intent band,Q3 · 0.50–<0.75,2989,2989,0,0,0.0000,0.00
+125_intent,Intent band,Q4 · 0.75–1.00,3069,3069,0,0,0.0000,0.00
+125_intent,Segment,Enterprise,1072,1072,0,0,0.0000,0.00
+125_intent,Segment,Midmarket,3679,3679,0,0,0.0000,0.00
+125_intent,Segment,SMB,7249,7249,0,0,0.0000,0.00
