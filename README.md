@@ -2,13 +2,13 @@
 
 Where should a GTM team intervene when sellers fall behind on first touches?
 
-![FIFO backlog by capacity, highlighting the concentration among five sellers](assets/study.svg)
+![At 25% FIFO capacity, 1,195 synthetic leads remain open and five seller queues hold 57.1% of that backlog](assets/study.svg)
 
 PostgreSQL analyzes a 90-day replay of 12,000 leads across 600 synthetic accounts and 30 sellers. The Excel workbook brings the funnel, capacity, and SLA results together.
 
 At 25% capacity, two policies leave the same backlog. Intent priority lowers overall SLA breaches while the lowest-intent cohort fares worse.
 
-![Funnel progression and first-touch SLA differences for FIFO and intent priority at 25% capacity](assets/detail.svg)
+![Open backlog and assessed SLA breach rates for FIFO and intent priority across the published capacity settings](assets/detail.svg)
 
 ## Reproduce
 
@@ -23,7 +23,10 @@ With `initdb` and `pg_ctl` installed alongside `psql`, the runner can start and 
 ```text
 python run.py --psql "<path-to-psql>" --local
 python -m unittest discover -s tests -v
+python scripts/render_figure.py
 ```
+
+`render_figure.py` redraws `assets/study.svg` and `assets/detail.svg` from `outputs/scenario_summary.csv` and `outputs/seller_capacity.csv`.
 
 The staged run used PostgreSQL 18.1 and passed 11 SQL checks and five Python tests.
 

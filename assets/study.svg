@@ -1,30 +1,41 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="680" height="443" viewBox="0 0 680 443" role="img" aria-labelledby="title desc">
-<title id="title">GTM Intelligence: where the queue builds</title>
-<desc id="desc">FIFO backbone of five capacity scenarios. Open leads decrease from 5,345 at 15% to 1,195 at 25% and 9 at 50%, then zero. Five sellers hold 57.1% of the 25% case backlog.</desc>
-<rect x="0" y="0" width="680" height="443" fill="#17243A"/>
-<text x="36" y="41" fill="#B6A6CB" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="650" text-anchor="start" letter-spacing="2">GTM INTELLIGENCE</text>
-<text x="644" y="41" fill="#B6A6CB" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end" letter-spacing="0">Synthetic replay</text>
-<line x1="36" y1="59" x2="644" y2="59" stroke="#425165" stroke-width="1"/>
-<text x="36" y="122" fill="#F4ECDB" font-family="Georgia, Times New Roman, serif" font-size="42" font-weight="400" text-anchor="start" letter-spacing="0">Where the queue builds</text>
-<text x="36" y="157" fill="#EBDDD5" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="400" text-anchor="start" letter-spacing="0">Open leads by capacity setting · FIFO</text>
-<text x="89" y="205" fill="#EBDDD5" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="end" letter-spacing="0">15%</text>
-<rect x="111" y="192" width="420" height="14" fill="#425165"/>
-<rect x="111" y="192" width="420.0" height="14" fill="#536B80"/>
-<text x="644" y="205" fill="#F4ECDB" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="650" text-anchor="end" letter-spacing="0">5,345</text>
-<text x="89" y="241" fill="#EBDDD5" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="end" letter-spacing="0">25%</text>
-<rect x="111" y="228" width="420" height="14" fill="#425165"/>
-<rect x="111" y="228" width="93.90084190832553" height="14" fill="#B6A6CB"/>
-<text x="644" y="241" fill="#F4ECDB" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="650" text-anchor="end" letter-spacing="0">1,195</text>
-<text x="89" y="277" fill="#EBDDD5" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="end" letter-spacing="0">50%</text>
-<rect x="111" y="264" width="420" height="14" fill="#425165"/>
-<line x1="111.70720299345183" y1="262" x2="111.70720299345183" y2="280" stroke="#B6A6CB" stroke-width="1"/>
-<text x="644" y="277" fill="#F4ECDB" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="650" text-anchor="end" letter-spacing="0">9</text>
-<text x="89" y="313" fill="#EBDDD5" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="end" letter-spacing="0">100%</text>
-<rect x="111" y="300" width="420" height="14" fill="#425165"/>
-<text x="644" y="313" fill="#F4ECDB" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="650" text-anchor="end" letter-spacing="0">0</text>
-<text x="89" y="349" fill="#EBDDD5" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="end" letter-spacing="0">125%</text>
-<rect x="111" y="336" width="420" height="14" fill="#425165"/>
-<text x="644" y="349" fill="#F4ECDB" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="650" text-anchor="end" letter-spacing="0">0</text>
-<line x1="36" y1="376" x2="644" y2="376" stroke="#425165" stroke-width="1"/>
-<text x="36" y="413" fill="#EBDDD5" font-family="Segoe UI, Arial, sans-serif" font-size="19" font-weight="400" text-anchor="start" letter-spacing="0">57.1% of the 25% scenario backlog sits with five sellers.</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="748" viewBox="0 0 1200 748" role="img">
+  <title>At 25% FIFO capacity, 1,195 synthetic leads remain open</title>
+  <desc>12,000 synthetic leads. At 25% FIFO capacity, 1,195 leads remain open and five seller queues hold 682 of them, 57.1% of that backlog.</desc>
+  <rect width="1200" height="748" fill="#faf4e9"/>
+  <text x="48" y="52" fill="#6438a2" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="400" text-anchor="start" letter-spacing="1.8">GTM INTELLIGENCE</text>
+  <text x="1152" y="52" fill="#24183b" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end" fill-opacity="0.72">12,000 SYNTHETIC LEADS</text>
+  <line x1="48" y1="72" x2="1152" y2="72" stroke="#6438a2" stroke-width="1.5"/>
+  <text x="48" y="132" fill="#24183b" font-family="Georgia, 'Times New Roman', Times, serif" font-size="48" font-weight="400" text-anchor="start">1,195 leads remain open</text>
+  <text x="48" y="176" fill="#24183b" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="400" text-anchor="start">At 25% FIFO capacity, five seller queues hold 57.1% of that backlog.</text>
+  <rect x="48" y="214" width="380" height="456" fill="#17243a"/>
+  <text x="76" y="262" fill="#fbd2b0" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="400" text-anchor="start" letter-spacing="1.4">25% FIFO CAPACITY</text>
+  <text x="76" y="340" fill="#faf4e9" font-family="Georgia, 'Times New Roman', Times, serif" font-size="72" font-weight="400" text-anchor="start">1,195</text>
+  <text x="76" y="384" fill="#faf4e9" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" text-anchor="start">open leads</text>
+  <line x1="76" y1="416" x2="380" y2="416" stroke="#faf4e9" stroke-opacity="0.28"/>
+  <text x="76" y="462" fill="#fbd2b0" font-family="Georgia, 'Times New Roman', Times, serif" font-size="40" font-weight="400" text-anchor="start">57.1%</text>
+  <text x="76" y="500" fill="#faf4e9" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="start">682 of 1,195 open leads</text>
+  <text x="76" y="536" fill="#faf4e9" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="start" fill-opacity="0.82">in five of 30 seller queues</text>
+  <text x="76" y="620" fill="#fbd2b0" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="400" text-anchor="start">Not a Salesforce measurement</text>
+  <text x="500" y="250" fill="#6438a2" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="400" text-anchor="start" letter-spacing="1.2">FIVE QUEUES AND THE REST</text>
+  <rect x="500" y="272" width="365.26" height="36" fill="#6438a2"/>
+  <rect x="865.26" y="272" width="274.74" height="36" fill="#fbd2b0" stroke="#6438a2" stroke-width="1.5"/>
+  <text x="500" y="336" fill="#24183b" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="400" text-anchor="start">Five queues · 682</text>
+  <text x="1140" y="336" fill="#24183b" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end">Other queues · 513</text>
+  <text x="500" y="390" fill="#6438a2" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="400" text-anchor="start" letter-spacing="1.2">ENDING BACKLOG IN THE FIVE QUEUES</text>
+  <text x="500" y="442" fill="#24183b" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="start">Seller 15</text>
+  <rect x="660" y="420" width="460.00" height="28" fill="#6438a2"/>
+  <text x="1130.00" y="440" fill="#24183b" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="start">162</text>
+  <text x="500" y="490" fill="#24183b" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="start">Seller 28</text>
+  <rect x="660" y="468" width="425.93" height="28" fill="#6438a2"/>
+  <text x="1095.93" y="488" fill="#24183b" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="start">150</text>
+  <text x="500" y="538" fill="#24183b" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="start">Seller 29</text>
+  <rect x="660" y="516" width="391.85" height="28" fill="#6438a2"/>
+  <text x="1061.85" y="536" fill="#24183b" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="start">138</text>
+  <text x="500" y="586" fill="#24183b" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="start">Seller 26</text>
+  <rect x="660" y="564" width="340.74" height="28" fill="#6438a2"/>
+  <text x="1010.74" y="584" fill="#24183b" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="start">120</text>
+  <text x="500" y="634" fill="#24183b" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="start">Seller 8</text>
+  <rect x="660" y="612" width="318.02" height="28" fill="#6438a2"/>
+  <text x="988.02" y="632" fill="#24183b" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="start">112</text>
+  <text x="48" y="710" fill="#24183b" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill-opacity="0.72">Sources outputs/scenario_summary.csv (025_fifo) and outputs/seller_capacity.csv · Synthetic leads, not a Salesforce measurement</text>
 </svg>
