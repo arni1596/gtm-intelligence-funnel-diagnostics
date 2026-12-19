@@ -60,3 +60,7 @@ The staged run used PostgreSQL 18.1 and passed 11 SQL checks and five Python tes
 ## Contribution and data disclosure
 
 Ishani Talukder selected the business question, defined the deliverables, and approved this release. AI assistants helped implement and document the project, execute checks, and verify outputs. The synthetic data and scenarios do not represent Salesforce or any employer.
+
+## Operational decision
+
+Start with the five sellers holding 57.1% of the FIFO backlog with 25% of baseline capacity. Review the oldest overdue leads, actual capacity and assignment patterns with those sellers. Intent priority lowered the aggregate SLA breach rate (45.73% to 19.98%) while increasing the low-intent rate (46.42% to 53.53%). Set an aging guardrail before proposing an intent-based routing policy. All results are simulated.
