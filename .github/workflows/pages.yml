@@ -1,0 +1,56 @@
+name: pages
+
+# Manual only. This workflow does not publish on push.
+# GitHub Pages must already be enabled, and this workflow must be run by hand.
+# Do not treat a successful local build as a live site.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: reports/package-lock.json
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+      - name: Refresh Evidence sources
+        run: python -m src.export_report
+      - name: Set the GitHub Pages base path
+        working-directory: reports
+        run: |
+          printf '\ndeployment:\n  basePath: /%s\n' "${{ github.event.repository.name }}" >> evidence.config.yaml
+      - name: Build the report
+        working-directory: reports
+        env:
+          EVIDENCE_BUILD_DIR: ./build/${{ github.event.repository.name }}
+        run: npm ci && npm run sources && npm run build
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: reports/build/${{ github.event.repository.name }}
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

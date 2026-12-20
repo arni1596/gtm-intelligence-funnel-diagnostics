@@ -1,0 +1,4 @@
+name: model
+type: duckdb
+options:
+  filename: model.duckdb

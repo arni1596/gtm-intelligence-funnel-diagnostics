@@ -244,6 +244,29 @@ def simulate_capacity(
 
     arrivals["created_ts"] = pd.to_datetime(arrivals["created_ts"])
     arrivals = arrivals.sort_values(["created_ts", "lead_id"]).reset_index(drop=True)
+    if arrivals.empty:
+        return {
+            "lead_count": 0,
+            "breach_rate": 0.0,
+            "backlog_hours": 0.0,
+            "breaches": 0,
+            "median_response_hours": 0.0,
+            "at_risk_pipeline": 0.0,
+            "leads": pd.DataFrame(
+                columns=[
+                    "lead_id",
+                    "segment",
+                    "amount",
+                    "created_ts",
+                    "first_response_ts",
+                    "business_response_hours",
+                    "assigned",
+                    "breached",
+                ]
+            )
+            if include_leads
+            else pd.DataFrame(),
+        }
     target_n = max(1, round(len(arrivals) * lead_volume_multiplier))
     if target_n <= len(arrivals):
         sample = arrivals.iloc[:target_n].copy()

@@ -6,3 +6,4 @@ reports/node_modules/
 reports/build/
 reports/.evidence/
 reports/.svelte-kit/
+reports/sources/model/model.duckdb
