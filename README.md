@@ -20,6 +20,8 @@ npm run dev
 
 `npm run dev` serves the report locally. `npm run build` writes the static site to `reports/build`.
 
+The precomputed scenario table must be regenerated with the export command after model changes; committed CSVs from earlier revisions are not validation evidence.
+
 The report dropdowns change inbound volume from 50% to 200% in steps of 10, active reps from 2 to 25, and the SLA target from 1 to 24 business hours. Those choices read a precomputed scenario table. The stage chart and the breached-lead table come from the generated event file.
 
 ## What the generator writes
@@ -43,21 +45,17 @@ Business hours are Monday to Friday, 09:00 to 17:00. Nights and weekends do not 
 
 Friday 16:30 to Monday 09:30 is 1.0 business hour. The raw gap is 65 hours.
 
-A response is the first assigned event. Business hours from creation to that event are compared with the SLA target. An unassigned lead uses the wait through the next business day, or through the last event in the file if that comes first. A lead breaches when that wait is longer than the target.
+Historical response means the first recorded assigned stage event, not the actual assignment instant. For unassigned leads the historical wait runs through the last event in the file. The breach measure includes unassigned leads and leads with a recorded wait strictly above the target. Historical at-risk pipeline includes open leads only.
 
-On the generated file, with a 4-hour target:
+Modeled assignment time is separate. Scenarios allocate leads in chronological order to daily capacity, with no service-time constraint within the day. Unassigned leads are included in scenario failures; median assignment time includes assigned leads only. Scenario breached lead value includes all breached synthetic leads and is not expected loss or open pipeline.
 
-- breach rate: 99.45%
-- median response: 9.90 business hours
-- open pipeline at risk: $157,976,558.23
+Volume scenarios sample evenly across the chronological arrival cohort to preserve its time horizon rather than truncating the observation window. Increasing volume repeats selected arrivals with new unique synthetic lead IDs and sorts the combined cohort before allocation. The model retains the observed seasonality approximately and does not predict real arrivals.
 
-At risk means the lead is still open and either breached the target or never got a rep.
+Run the export command to compute current values. Earlier published scenario values are superseded by this sampling correction.
 
-The what-if at 100% volume, 12 reps, and 4 business hours is a separate assignment pass. On that pass the breach rate is 93.54%, median response is 5.83 business hours, and at-risk pipeline is $224,388,404.83. The what-if counts every breached lead. The file metric counts only open leads.
+## Earlier query-time measurements
 
-## Measured query time
-
-Timed on this checkout with DuckDB 2.0.1, after one warmup, median of five runs:
+Previously timed on the migration checkout with DuckDB 2.0.1, after one warmup, median of five runs:
 
 | Query | Median |
 | --- | ---: |
@@ -76,7 +74,7 @@ sqlfluff lint sql/ --dialect duckdb
 pytest
 ```
 
-`tests/test_sla.py` checks the weekend clock, checks that adding reps does not raise the simulated breach rate, and checks that null or malformed timestamps raise `ValueError`.
+`tests/test_sla.py` checks the weekend clock, capacity monotonicity, invalid timestamps and parameters, deterministic volume scaling across the original time horizon, unique synthetic lead IDs, chronological processing, and scenario reconciliation to lead-level records.
 
 `tests/test_pipeline.py` still reads the committed PostgreSQL exports. It does not call `psql`.
 
@@ -92,6 +90,6 @@ A skip does not count as reaching the skipped stage. A backward move does not er
 
 The what-if reassigns leads in arrival order. It does not replay the stage path, and it does not model deal size when choosing who gets the next free slot.
 
-On this file, 24 reps at a 4-hour target clear the what-if. Each rep takes 8 leads a day, and the leads that miss the first day are mostly late arrivals. The next morning is still inside 4 business hours for those late leads.
+The daily quota is a simplified capacity constraint: assignments can occur immediately while quota remains. There is no per-rep service-time model. A zero estimated breach rate should not be interpreted as a staffing guarantee.
 
 The volume dropdown moves in steps of 10 because each volume and rep pair is simulated ahead of time. The breached-lead table does not change when volume or reps change.
