@@ -124,7 +124,7 @@ def compute_metrics(
                 raw_response_hours,
                 business_response_hours,
                 is_open,
-                business_response_hours > ? AS breached
+                (NOT ever_assigned OR business_response_hours > ?) AS breached
             FROM lead_sla
             """,
             [sla_target_hours],
@@ -163,7 +163,7 @@ def compute_metrics(
             SELECT
                 rep_id,
                 count(*) AS leads,
-                avg(CASE WHEN business_response_hours > ? THEN 1.0 ELSE 0.0 END) AS breach_rate,
+                avg(CASE WHEN NOT ever_assigned OR business_response_hours > ? THEN 1.0 ELSE 0.0 END) AS breach_rate,
                 median(business_response_hours) AS median_business_hours
             FROM lead_sla
             WHERE ever_assigned
@@ -177,7 +177,7 @@ def compute_metrics(
             SELECT
                 segment,
                 count(*) AS leads,
-                avg(CASE WHEN business_response_hours > ? THEN 1.0 ELSE 0.0 END) AS breach_rate,
+                avg(CASE WHEN NOT ever_assigned OR business_response_hours > ? THEN 1.0 ELSE 0.0 END) AS breach_rate,
                 median(business_response_hours) AS median_business_hours
             FROM lead_sla
             GROUP BY segment
@@ -219,6 +219,33 @@ def _next_business_open(ts: datetime) -> datetime:
         )
 
 
+def scale_arrivals(arrivals: pd.DataFrame, multiplier: float) -> pd.DataFrame:
+    """Scale arrivals across the original observation period, not its prefix.
+
+    Systematic sampling uses evenly spaced positions in chronological order.
+    When volume increases, repeated source rows receive distinct synthetic IDs.
+    The original temporal distribution is approximated, not re-estimated.
+    """
+    if multiplier <= 0:
+        raise ValueError("multiplier must be positive")
+    ordered = arrivals.sort_values(["created_ts", "lead_id"]).reset_index(drop=True)
+    count = len(ordered)
+    if count == 0:
+        return ordered.copy()
+    target = max(1, round(count * multiplier))
+    positions = [(i * count) // target for i in range(target)]
+    if target == 1:
+        positions = [count // 2]
+    elif target < count:
+        positions = [(i * (count - 1)) // (target - 1) for i in range(target)]
+    scaled = ordered.iloc[positions].copy().reset_index(drop=True)
+    if target > count:
+        duplicate = scaled["lead_id"].duplicated()
+        first_new_id = int(ordered["lead_id"].max()) + 1
+        scaled.loc[duplicate, "lead_id"] = range(first_new_id, first_new_id + int(duplicate.sum()))
+    return scaled.sort_values(["created_ts", "lead_id"]).reset_index(drop=True)
+
+
 def simulate_capacity(
     frame: pd.DataFrame,
     lead_volume_multiplier: float,
@@ -244,20 +271,7 @@ def simulate_capacity(
 
     arrivals["created_ts"] = pd.to_datetime(arrivals["created_ts"])
     arrivals = arrivals.sort_values(["created_ts", "lead_id"]).reset_index(drop=True)
-    target_n = max(1, round(len(arrivals) * lead_volume_multiplier))
-    if target_n <= len(arrivals):
-        sample = arrivals.iloc[:target_n].copy()
-    else:
-        copies = []
-        made = 0
-        copy_no = 0
-        while made < target_n:
-            chunk = arrivals.copy()
-            chunk["lead_id"] = chunk["lead_id"] + copy_no * 1_000_000
-            copies.append(chunk)
-            made += len(chunk)
-            copy_no += 1
-        sample = pd.concat(copies, ignore_index=True).iloc[:target_n].copy()
+    sample = scale_arrivals(arrivals, lead_volume_multiplier)
 
     cutoff = pd.Timestamp(checked["event_ts"].max()).to_pydatetime()
     capacity_left: dict = {}
