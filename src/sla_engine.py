@@ -224,6 +224,7 @@ def simulate_capacity(
     lead_volume_multiplier: float,
     active_reps: int,
     sla_target_hours: float,
+    include_leads: bool = True,
 ) -> dict:
     if lead_volume_multiplier <= 0:
         raise ValueError("lead_volume_multiplier must be positive")
@@ -292,18 +293,19 @@ def simulate_capacity(
         if breached:
             breaches += 1
             at_risk_pipeline += float(row.amount)
-        simulated_rows.append(
-            {
-                "lead_id": int(row.lead_id),
-                "segment": row.segment,
-                "amount": float(row.amount),
-                "created_ts": created,
-                "first_response_ts": assigned_at,
-                "business_response_hours": waited,
-                "assigned": assigned_at is not None,
-                "breached": breached,
-            }
-        )
+        if include_leads:
+            simulated_rows.append(
+                {
+                    "lead_id": int(row.lead_id),
+                    "segment": row.segment,
+                    "amount": float(row.amount),
+                    "created_ts": created,
+                    "first_response_ts": assigned_at,
+                    "business_response_hours": waited,
+                    "assigned": assigned_at is not None,
+                    "breached": breached,
+                }
+            )
 
     lead_count = len(sample)
     response_hours.sort()
@@ -322,5 +324,5 @@ def simulate_capacity(
         "breaches": breaches,
         "median_response_hours": median_response,
         "at_risk_pipeline": at_risk_pipeline,
-        "leads": pd.DataFrame(simulated_rows),
+        "leads": pd.DataFrame(simulated_rows) if include_leads else pd.DataFrame(),
     }

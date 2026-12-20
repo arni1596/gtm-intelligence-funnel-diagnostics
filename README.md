@@ -4,19 +4,23 @@ This repo has two separate studies.
 
 The older study is a PostgreSQL replay of 12,000 synthetic leads. `run.py` writes the CSV exports and `outputs/gtm_intelligence.xlsx`. Those files, and `tests/test_pipeline.py`, are unchanged.
 
-The newer path builds 50,000 CRM stage events, scores a business-hours SLA in DuckDB, and opens a Streamlit dashboard.
+The newer path builds 50,000 CRM stage events, scores a business-hours SLA in DuckDB, and publishes an Evidence report.
 
-## Run the dashboard
+## Run the report
 
 ```bash
 python -m pip install -r requirements.txt
 python src/generate_events.py
-streamlit run app.py
+python -m src.export_report
+cd reports
+npm ci
+npm run sources
+npm run dev
 ```
 
-Streamlit Community Cloud: not deployed yet. After a deploy, the app URL will go here.
+`npm run dev` serves the report locally. `npm run build` writes the static site to `reports/build`.
 
-The sidebar changes inbound volume from 50% to 200%, active reps from 2 to 25, and the SLA target from 1 to 24 business hours. The three headline numbers and the breached-lead table are the what-if result. The stage chart stays on the generated events, because the what-if only reassigns reps.
+The report dropdowns change inbound volume from 50% to 200% in steps of 10, active reps from 2 to 25, and the SLA target from 1 to 24 business hours. Those choices read a precomputed scenario table. The stage chart and the breached-lead table come from the generated event file.
 
 ## What the generator writes
 
@@ -49,6 +53,8 @@ On the generated file, with a 4-hour target:
 
 At risk means the lead is still open and either breached the target or never got a rep.
 
+The what-if at 100% volume, 12 reps, and 4 business hours is a separate assignment pass. On that pass the breach rate is 93.54%, median response is 5.83 business hours, and at-risk pipeline is $224,388,404.83. The what-if counts every breached lead. The file metric counts only open leads.
+
 ## Measured query time
 
 Timed on this checkout with DuckDB 2.0.1, after one warmup, median of five runs:
@@ -57,8 +63,10 @@ Timed on this checkout with DuckDB 2.0.1, after one warmup, median of five runs:
 | --- | ---: |
 | `count(*)` on `data/funnel_events.parquet` | 0.6 ms |
 | Lead SLA view, including business hours, median response, and breach rate | 33.8 ms |
-| `compute_metrics()` for the dashboard tables | 168.1 ms |
+| `compute_metrics()` for the report tables | 168.1 ms |
 | Capacity what-if at 100% volume, 12 reps, 4-hour target | 334.5 ms |
+
+`python -m src.export_report` writes the Evidence CSV files, including 9,216 what-if rows.
 
 ## Tests
 
@@ -72,7 +80,7 @@ pytest
 
 `tests/test_pipeline.py` still reads the committed PostgreSQL exports. It does not call `psql`.
 
-GitHub Actions runs the generator, Ruff, SQLFluff, and pytest on every push and pull request. SQLFluff lints the DuckDB files. The older PostgreSQL files `sql/schema.sql` and `sql/analysis.sql` are listed in `.sqlfluffignore`.
+GitHub Actions runs the generator, the Evidence export, Ruff, SQLFluff, pytest, and `evidence build` on every push and pull request. SQLFluff lints the DuckDB files. The older PostgreSQL files `sql/schema.sql` and `sql/analysis.sql` are listed in `.sqlfluffignore`.
 
 ## Limits
 
@@ -86,4 +94,4 @@ The what-if reassigns leads in arrival order. It does not replay the stage path,
 
 On this file, 24 reps at a 4-hour target clear the what-if. Each rep takes 8 leads a day, and the leads that miss the first day are mostly late arrivals. The next morning is still inside 4 business hours for those late leads.
 
-Conversion and stage timing in the dashboard stay tied to the generated file. The sliders change the assignment what-if, not the historical stage events.
+The volume dropdown moves in steps of 10 because each volume and rep pair is simulated ahead of time. The breached-lead table does not change when volume or reps change.

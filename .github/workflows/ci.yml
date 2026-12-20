@@ -12,13 +12,23 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Install dependencies
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: reports/package-lock.json
+      - name: Install Python dependencies
         run: pip install -r requirements.txt
       - name: Generate funnel events
         run: python src/generate_events.py
+      - name: Export Evidence sources
+        run: python -m src.export_report
       - name: Ruff
         run: ruff check .
       - name: SQLFluff
         run: sqlfluff lint sql/ --dialect duckdb
       - name: Pytest
         run: pytest
+      - name: Build Evidence report
+        working-directory: reports
+        run: npm ci && npm run sources && npm run build
