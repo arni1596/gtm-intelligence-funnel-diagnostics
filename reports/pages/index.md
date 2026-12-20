@@ -4,7 +4,7 @@ title: Funnel SLA
 
 Synthetic CRM stage events. The SLA clock counts Monday to Friday, 9:00 AM to 5:00 PM. Weekend hours do not count. These rows are generated, not pulled from a live CRM.
 
-The dropdowns reassign leads in arrival order. Each rep can take 8 new leads a day, and a lead is tried on its creation day and the next business day. The stage chart stays on the generated events, because the what-if only changes assignment.
+The scenario controls model assignment, not the first recorded CRM stage event. Volume is scaled across the observation period and arrivals are sorted chronologically. Each rep can take 8 new leads a day, and a lead is tried on its creation day and the next business day. The stage chart stays on the generated events, because the what-if only changes assignment.
 
 ```sql volumes
 select distinct volume_pct
@@ -109,12 +109,28 @@ order by business_response_hours desc, lead_id
 
 <BigValue data={scenario} value=breach_rate fmt=pct1 title="Breach rate"/>
 <BigValue data={scenario} value=breach_delta fmt=pct1 title="Breach rate vs baseline"/>
-<BigValue data={scenario} value=at_risk_pipeline fmt=usd0 title="At-risk pipeline"/>
-<BigValue data={scenario} value=pipeline_delta fmt=usd0 title="At-risk pipeline vs baseline"/>
-<BigValue data={scenario} value=median_response_hours fmt=num2 title="Median response hours"/>
-<BigValue data={scenario} value=response_delta fmt=num2 title="Median response vs baseline"/>
+<BigValue data={scenario} value=at_risk_pipeline fmt=usd0 title="Breached lead value"/>
+<BigValue data={scenario} value=pipeline_delta fmt=usd0 title="Breached lead value vs baseline"/>
+<BigValue data={scenario} value=median_response_hours fmt=num2 title="Median assignment hours"/>
+<BigValue data={scenario} value=response_delta fmt=num2 title="Assignment hours vs baseline"/>
 
-Baseline is 100% volume, 12 reps, and 4 business hours. The selected scenario covers {scenario[0].lead_count} leads. Projected backlog is {scenario[0].backlog_hours} business hours.
+Scenario value is the sum of synthetic amounts for breached leads, including unassigned leads; it is not expected loss or open pipeline. Median assignment time excludes unassigned leads.
+
+Baseline is 100% volume, 12 reps, and 4 business hours. The selected scenario covers {scenario[0].lead_count} leads. Total lead wait is {scenario[0].backlog_hours} business hours.
+
+## Staffing sensitivity
+
+At the selected volume and SLA, compare modeled breach rates by available reps.
+
+```sql staffing
+select active_reps, breach_rate, median_response_hours, at_risk_pipeline
+from funnel.scenarios
+where volume_pct = ${inputs.volume.value}
+  and sla_hours = ${inputs.sla.value}
+order by active_reps
+```
+
+<LineChart data={staffing} x=active_reps y=breach_rate yFmt=pct1/>
 
 ## Stage bottlenecks
 
@@ -130,7 +146,7 @@ Median business hours from entering a stage until the next event.
 
 ## Breached leads in the generated file
 
-This table uses the rep assignments already stored in the event file. A lead appears when its business-hour wait is longer than the SLA dropdown, or when it never received a rep. Changing volume or reps does not rewrite these rows.
+This historical synthetic-event table is separate from the modeled scenario above. It uses the rep assignments already stored in the event file; first response here means the first recorded assigned stage event. A lead appears when its business-hour wait is longer than the SLA dropdown, or when it never received a rep. Changing volume or reps does not rewrite these rows.
 
 <Dropdown data={segments} name=segment value=segment title="Segment">
   <DropdownOption value="%" valueLabel="All segments"/>
