@@ -1,0 +1,11 @@
+[tool.pytest.ini_options]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["run.py", "excel_report.py", "scripts", "tests/test_pipeline.py"]
+
+[tool.sqlfluff.core]
+dialect = "duckdb"
+exclude_rules = ["LT05"]

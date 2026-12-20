@@ -1,66 +1,89 @@
-# GTM Intelligence & Funnel Diagnostics
+# Funnel SLA
 
-Where should a GTM team intervene when sellers fall behind on first touches?
+This repo has two separate studies.
 
-![At 25% FIFO capacity, 1,195 synthetic leads remain open and five seller queues hold 57.1% of that backlog](assets/study.svg)
+The older study is a PostgreSQL replay of 12,000 synthetic leads. `run.py` writes the CSV exports and `outputs/gtm_intelligence.xlsx`. Those files, and `tests/test_pipeline.py`, are unchanged.
 
-PostgreSQL analyzes a 90-day replay of 12,000 leads across 600 synthetic accounts and 30 sellers. The Excel workbook brings the funnel, capacity, and SLA results together.
+The newer path builds 50,000 CRM stage events, scores a business-hours SLA in DuckDB, and opens a Streamlit dashboard.
 
-At 25% capacity, two policies leave the same backlog. Intent priority lowers overall SLA breaches while the lowest-intent cohort fares worse.
+## Run the dashboard
 
-![Open backlog and assessed SLA breach rates for FIFO and intent priority across the published capacity settings](assets/detail.svg)
-
-## Reproduce
-
-Use Python 3 and PostgreSQL's `psql`. The workbook writer uses Python's standard library. Point the runner at a PostgreSQL database where the account can create temporary objects. The reports use session-scoped tables and views.
-
-```text
-python run.py --psql "<path-to-psql>" --dsn "<postgres-connection-string>"
+```bash
+python -m pip install -r requirements.txt
+python src/generate_events.py
+streamlit run app.py
 ```
 
-With `initdb` and `pg_ctl` installed alongside `psql`, the runner can start and stop a temporary loopback database:
+Streamlit Community Cloud: not deployed yet. After a deploy, the app URL will go here.
 
-```text
-python run.py --psql "<path-to-psql>" --local
-python -m unittest discover -s tests -v
-python scripts/render_figure.py
+The sidebar changes inbound volume from 50% to 200%, active reps from 2 to 25, and the SLA target from 1 to 24 business hours. The three headline numbers and the breached-lead table are the what-if result. The stage chart stays on the generated events, because the what-if only reassigns reps.
+
+## What the generator writes
+
+`data/funnel_events.parquet` has 50,000 rows and 16,258 leads. Seed `20261220`.
+
+Each row is one stage event: lead id, created time, event time, from stage, to stage, rep, segment, amount, and whether a rep was assigned.
+
+The file includes:
+
+- 75 leads created on Friday at 16:55. Only five business minutes remain that day.
+- 1,075 skips from `New` to `Demo`.
+- 922 moves from `Proposal` back to `Discovery`.
+- 7,402 leads that never get a rep. Each rep can take 8 new leads a day, and a lead is tried on its creation day and the next business day only.
+
+Stages are `New`, `Discovery`, `Demo`, `Proposal`, `Closed Won`, and `Closed Lost`. Segments are SMB, Midmarket, and Enterprise. Amounts are synthetic.
+
+## SLA clock
+
+Business hours are Monday to Friday, 09:00 to 17:00. Nights and weekends do not count.
+
+Friday 16:30 to Monday 09:30 is 1.0 business hour. The raw gap is 65 hours.
+
+A response is the first assigned event. Business hours from creation to that event are compared with the SLA target. An unassigned lead uses the wait through the next business day, or through the last event in the file if that comes first. A lead breaches when that wait is longer than the target.
+
+On the generated file, with a 4-hour target:
+
+- breach rate: 99.45%
+- median response: 9.90 business hours
+- open pipeline at risk: $157,976,558.23
+
+At risk means the lead is still open and either breached the target or never got a rep.
+
+## Measured query time
+
+Timed on this checkout with DuckDB 2.0.1, after one warmup, median of five runs:
+
+| Query | Median |
+| --- | ---: |
+| `count(*)` on `data/funnel_events.parquet` | 0.6 ms |
+| Lead SLA view, including business hours, median response, and breach rate | 33.8 ms |
+| `compute_metrics()` for the dashboard tables | 168.1 ms |
+| Capacity what-if at 100% volume, 12 reps, 4-hour target | 334.5 ms |
+
+## Tests
+
+```bash
+ruff check .
+sqlfluff lint sql/ --dialect duckdb
+pytest
 ```
 
-`render_figure.py` redraws `assets/study.svg` and `assets/detail.svg` from `outputs/scenario_summary.csv` and `outputs/seller_capacity.csv`.
+`tests/test_sla.py` checks the weekend clock, checks that adding reps does not raise the simulated breach rate, and checks that null or malformed timestamps raise `ValueError`.
 
-The staged run used PostgreSQL 18.1 and passed 11 SQL checks and five Python tests.
+`tests/test_pipeline.py` still reads the committed PostgreSQL exports. It does not call `psql`.
 
-## Read the outputs
+GitHub Actions runs the generator, Ruff, SQLFluff, and pytest on every push and pull request. SQLFluff lints the DuckDB files. The older PostgreSQL files `sql/schema.sql` and `sql/analysis.sql` are listed in `.sqlfluffignore`.
 
-| File | Business question |
-| --- | --- |
-| [Excel workbook](outputs/gtm_intelligence.xlsx) | Where should an operations reviewer start? Open Overview for formula-linked metrics, then follow the scenario, funnel, capacity, SLA, and quality-check tabs. |
-| [Funnel](outputs/funnel.csv) and [weekly funnel](outputs/funnel_weekly.csv) | Where do leads drop out, and how does conversion vary by segment and week? |
-| [Seller capacity](outputs/seller_capacity.csv) | Which queues need attention and where is capacity available? |
-| [Daily SLA](outputs/sla_daily.csv) and [SLA by segment](outputs/sla_segments.csv) | Which first-touch commitments are being missed? |
-| [Scenario comparison](outputs/scenario_summary.csv) | How do capacity and lead ordering change the results on the same cohort? |
-| [Validation](outputs/validation.csv) and [findings](outputs/findings.md) | Do the totals reconcile, and which actions follow from the replay? |
+## Limits
 
-[The runner](run.py) replays the source queues before PostgreSQL loads the outcomes into [temporary tables](sql/schema.sql) with primary keys and stage constraints. [The analysis SQL](sql/analysis.sql) uses grouping sets for funnel rollups, window functions for prior-stage conversion and rolling SLA signals, and percentiles for touch delays.
+The rows are generated. They are not a CRM extract.
 
-## Findings
+The clock uses one timezone and does not model holidays, lunch, or partial rep calendars.
 
-- **Investigate concentrated backlog first.** FIFO with full capacity touched all 12,000 leads. At 25% capacity it left 1,195 open and triggered 84 daily SLA alerts. Five sellers held 682 of those open leads (57.1%). Use the seller ranking to identify queues for a shared-capacity pilot and monitor the backlog each day. [Seller capacity](outputs/seller_capacity.csv) · [Daily SLA](outputs/sla_daily.csv)
-- **Pair intent priority with a deadline rule.** At 25% capacity, intent ordering reduced the assessed breach rate from 45.73% to 19.98% without changing the 1,195-lead backlog. The lowest intent band’s breach rate rose from 46.42% to 53.53%. Pilot an overdue-first override and monitor SLA separately by intent band. [Scenario and cohort results](outputs/sla_segments.csv)
-- **Separate capacity and ordering decisions.** Raising the test capacity from 25% to 50% under FIFO reduced open backlog from 1,195 to nine. This comparison can guide which capacity levels to test in a pilot. The synthetic replay does not identify headcount or cost. [Scenario comparison](outputs/scenario_summary.csv)
+A skip does not count as reaching the skipped stage. A backward move does not erase an earlier stage.
 
-## Assumptions
+The what-if reassigns leads in arrival order. It does not replay the stage path, and it does not model deal size when choosing who gets the next free slot.
 
-- The replay compares FIFO with intent ordering at 15%, 25%, 50%, 100%, and 125% of seller capacity. The lead cohort and outcome draws are shared across all ten scenarios.
-- The first-touch SLA is same-calendar-day for Enterprise and by the end of the next calendar day for other segments. An unworked lead is breached if its deadline passed by the end of the replay and pending otherwise. Breach rate divides breached leads by assessed leads, excluding pending deadlines.
-- Funnel conversion is relative to the prior stage. Lead-to-win conversion uses all arrivals. Wait time summarizes touched leads and should be read alongside backlog.
-- The monitor raises a signal when a full trailing seven-day window contains at least 30 due leads and at least 15% miss the deadline. That is an illustrative alert threshold.
-- Sales outcomes come from illustrative probabilities rather than a model fitted to production data. The replay supports operational hypotheses. It cannot estimate a causal change in revenue or establish production staffing targets.
+On this file, 24 reps at a 4-hour target clear the what-if. Each rep takes 8 leads a day, and the leads that miss the first day are mostly late arrivals. The next morning is still inside 4 business hours for those late leads.
 
-## Contribution and data disclosure
-
-Ishani Talukder selected the business question, defined the deliverables, and approved this release. AI assistants helped implement and document the project, execute checks, and verify outputs. The synthetic data and scenarios do not represent Salesforce or any employer.
-
-## Operational decision
-
-Start with the five sellers holding 57.1% of the FIFO backlog with 25% of baseline capacity. Review the oldest overdue leads, actual capacity and assignment patterns with those sellers. Intent priority lowered the aggregate SLA breach rate (45.73% to 19.98%) while increasing the low-intent rate (46.42% to 53.53%). Set an aging guardrail before proposing an intent-based routing policy. All results are simulated.
+Conversion and stage timing in the dashboard stay tied to the generated file. The sliders change the assignment what-if, not the historical stage events.
