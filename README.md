@@ -11,8 +11,8 @@ This project takes a 90-day file of 12,000 synthetic leads, 600 accounts, and 30
 Python 3 writes the workbook. The replay starts a temporary PostgreSQL cluster, so `psql`, `initdb`, and `pg_ctl` must sit in the same directory. On Debian or Ubuntu:
 
 ```bash
-git clone https://github.com/arni1596/gtm-intelligence-funnel-diagnostics.git
-cd gtm-intelligence-funnel-diagnostics && sudo apt-get update && sudo apt-get install -y postgresql
+git clone https://github.com/arni1596/sales-queue-simulator.git
+cd sales-queue-simulator && sudo apt-get update && sudo apt-get install -y postgresql
 python3 run.py --psql "$(ls /usr/lib/postgresql/*/bin/psql | sort | tail -1)" --local && python3 -m unittest discover -s tests -v
 ```
 
