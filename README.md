@@ -1,5 +1,7 @@
 # Sales queue simulator
 
+[Live interactive demo](https://ishani-sales-queue.streamlit.app/) · [![Checks](https://github.com/arni1596/sales-queue-simulator/actions/workflows/check.yml/badge.svg)](https://github.com/arni1596/sales-queue-simulator/actions/workflows/check.yml)
+
 This project takes a 90-day file of 12,000 synthetic leads, 600 accounts, and 30 sellers and replays first-touch queues under FIFO and intent priority at several capacity levels. It writes funnel, SLA, and seller-capacity tables plus an Excel workbook so a GTM team can see which queues stay open and which first-touch deadlines break.
 
 ![At 25% FIFO capacity, 1,195 synthetic leads remain open and five seller queues hold 57.1% of that backlog](assets/study.svg)
