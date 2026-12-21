@@ -1,4 +1,4 @@
-# GTM Intelligence & Funnel Diagnostics
+# Sales queue simulator
 
 This project takes a 90-day file of 12,000 synthetic leads, 600 accounts, and 30 sellers and replays first-touch queues under FIFO and intent priority at several capacity levels. It writes funnel, SLA, and seller-capacity tables plus an Excel workbook so a GTM team can see which queues stay open and which first-touch deadlines break.
 
@@ -6,13 +6,23 @@ This project takes a 90-day file of 12,000 synthetic leads, 600 accounts, and 30
 
 ![Open backlog and assessed SLA breach rates for FIFO and intent priority across the published capacity settings](assets/detail.svg)
 
-## Run It Locally
+## Interactive replay
+
+Run the Streamlit app locally to compare FIFO and intent priority at capacity levels from 15% to 125%. It replays the committed inputs rather than interpolating the SQL exports. The app reports queue size, SLA misses by intent band, and seller backlog; it does not predict real conversion or staffing needs.
+
+```bash
+python -m pip install -r requirements.txt
+python -m streamlit run streamlit_app.py
+```
+
+## Rebuild the PostgreSQL reports
 
 Python 3 writes the workbook. The replay starts a temporary PostgreSQL cluster, so `psql`, `initdb`, and `pg_ctl` must sit in the same directory. On Debian or Ubuntu:
 
 ```bash
 git clone https://github.com/arni1596/sales-queue-simulator.git
 cd sales-queue-simulator && sudo apt-get update && sudo apt-get install -y postgresql
+python3 -m pip install -r requirements.txt
 python3 run.py --psql "$(ls /usr/lib/postgresql/*/bin/psql | sort | tail -1)" --local && python3 -m unittest discover -s tests -v
 ```
 
@@ -31,7 +41,13 @@ python3 run.py --psql "$(ls /usr/lib/postgresql/*/bin/psql | sort | tail -1)" --
 
 ## Verification
 
-Ran with Python 3.12.3 and PostgreSQL 16.16. This repository has no hosted demo.
+The original SQL report was generated with Python 3.12.3 and PostgreSQL 16.16. The interactive replay tests compare queue totals and SLA counts against all ten committed SQL reference scenarios. The Streamlit smoke test changes capacity and policy.
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+Original pipeline verification (before the interactive app):
 
 ```text
 $ python3 run.py --psql /usr/lib/postgresql/16/bin/psql --local
