@@ -27,13 +27,33 @@ def cell_text(element):
 
 class ReplayTest(unittest.TestCase):
     def test_first_touch_order_and_id_tiebreak(self):
-        leads = [(7, 1, 0, .2), (9, 1, 0, .9), (8, 1, 0, .9)]
-        self.assertEqual(replay(leads, {1: 1}, 100, False), {7: 0, 8: 1, 9: 2})
-        self.assertEqual(replay(leads, {1: 1}, 100, True), {8: 0, 9: 1, 7: 2})
+        seller = "0051U00000NwR2aQAF"
+        low = "00Q1U00001Kp7c1QAR"
+        later = "00Q1U00001Kp9m4QAR"
+        earlier = "00Q1U00001Kp8d2QAR"
+        leads = [
+            (low, seller, 0, 0.214883),
+            (later, seller, 0, 0.901442),
+            (earlier, seller, 0, 0.901442),
+        ]
+        self.assertEqual(replay(leads, {seller: 18}, 6, False), {low: 0, earlier: 1, later: 2})
+        self.assertEqual(replay(leads, {seller: 18}, 6, True), {earlier: 0, later: 1, low: 2})
 
     def test_observation_cutoff_keeps_backlog_explicit(self):
-        leads = [(1, 5, 89, .3), (2, 5, 89, .2), (3, 8, 89, .1)]
-        self.assertEqual(replay(leads, {5: 1, 8: 1}, 15, False), {1: 89, 3: 89})
+        overflow = "0051U00000NwS3bQAF"
+        spare = "0051U00000NwT4cQAF"
+        first = "00Q1U00001Mq1a7QAR"
+        stuck = "00Q1U00001Mq2b9QAR"
+        other = "00Q1U00001Mq3c4QAR"
+        leads = [
+            (first, overflow, 89, 0.318204),
+            (stuck, overflow, 89, 0.207551),
+            (other, spare, 89, 0.094118),
+        ]
+        self.assertEqual(
+            replay(leads, {overflow: 4, spare: 6}, 15, False),
+            {first: 89, other: 89},
+        )
 
 
 class ReportTest(unittest.TestCase):

@@ -114,6 +114,10 @@ def local_postgres(psql, staging):
     ctl = psql.with_name(f"pg_ctl{suffix}")
     db = staging / "pgdata"
     log = staging / "postgresql.log"
+    # Debian's default socket directory is /var/run/postgresql, which a
+    # non-root local run cannot write. Keep the socket next to the data dir.
+    socket_dir = staging / "sock"
+    socket_dir.mkdir()
     call(
         [str(initdb), "-D", str(db), "--auth=trust", "--username=gtm_local", "--encoding=UTF8", "--no-locale"],
         "initdb", quiet=True,
@@ -127,7 +131,7 @@ def local_postgres(psql, staging):
         launch_log = staging / "pg_ctl.log"
         with launch_log.open("wb") as stream:
             started = subprocess.run(
-                [str(ctl), "-D", str(db), "-l", str(log), "-w", "start", "-o", f"-h 127.0.0.1 -p {port}"],
+                [str(ctl), "-D", str(db), "-l", str(log), "-w", "start", "-o", f"-h 127.0.0.1 -p {port} -k {socket_dir}"],
                 stdout=stream, stderr=subprocess.STDOUT, timeout=70,
             )
         if started.returncode:

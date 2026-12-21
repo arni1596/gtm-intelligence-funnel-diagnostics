@@ -1,66 +1,52 @@
 # GTM Intelligence & Funnel Diagnostics
 
-Where should a GTM team intervene when sellers fall behind on first touches?
+This project takes a 90-day file of 12,000 synthetic leads, 600 accounts, and 30 sellers and replays first-touch queues under FIFO and intent priority at several capacity levels. It writes funnel, SLA, and seller-capacity tables plus an Excel workbook so a GTM team can see which queues stay open and which first-touch deadlines break.
 
 ![At 25% FIFO capacity, 1,195 synthetic leads remain open and five seller queues hold 57.1% of that backlog](assets/study.svg)
 
-PostgreSQL analyzes a 90-day replay of 12,000 leads across 600 synthetic accounts and 30 sellers. The Excel workbook brings the funnel, capacity, and SLA results together.
-
-At 25% capacity, two policies leave the same backlog. Intent priority lowers overall SLA breaches while the lowest-intent cohort fares worse.
-
 ![Open backlog and assessed SLA breach rates for FIFO and intent priority across the published capacity settings](assets/detail.svg)
 
-## Reproduce
+## Run It Locally
 
-Use Python 3 and PostgreSQL's `psql`. The workbook writer uses Python's standard library. Point the runner at a PostgreSQL database where the account can create temporary objects. The reports use session-scoped tables and views.
+Python 3 writes the workbook. The replay starts a temporary PostgreSQL cluster, so `psql`, `initdb`, and `pg_ctl` must sit in the same directory. On Debian or Ubuntu:
 
-```text
-python run.py --psql "<path-to-psql>" --dsn "<postgres-connection-string>"
+```bash
+git clone https://github.com/arni1596/gtm-intelligence-funnel-diagnostics.git
+cd gtm-intelligence-funnel-diagnostics && sudo apt-get update && sudo apt-get install -y postgresql
+python3 run.py --psql "$(ls /usr/lib/postgresql/*/bin/psql | sort | tail -1)" --local && python3 -m unittest discover -s tests -v
 ```
 
-With `initdb` and `pg_ctl` installed alongside `psql`, the runner can start and stop a temporary loopback database:
+`python3 scripts/render_figure.py` redraws the two figures from the CSV exports. That step is optional and is not part of the checks above.
+
+## How It Works & Trade-offs
+
+- Queue replay is plain Python with seed 42. Each lead keeps the same qualification draws in every scenario, so capacity and ordering are the only things that change.
+- Stage flags use hand-set probabilities, not a model fit to production CRM data. Win counts are simulated and cannot support a revenue or headcount decision.
+- PostgreSQL loads the replay into temporary tables. Funnel rollups use grouping sets, conversion uses window functions, and wait uses percentiles on touched leads only.
+- The first-touch SLA is the same calendar day for Enterprise and the next calendar day otherwise. Untouched leads whose deadline is still in the future stay pending and drop out of the breach rate.
+- A daily monitor flags a full trailing seven-day window with at least 30 due leads and a 15% miss rate. That threshold is an illustration.
+- At 25% capacity, FIFO and intent priority leave the same 1,195-lead backlog. Intent priority cuts the assessed breach rate from 45.73% to 19.98% and raises the lowest-intent band's breach rate from 46.42% to 53.53%. Five sellers hold 57.1% of the FIFO backlog.
+- The seller, scenario, and 90-day cross join is small here: 30 sellers and 10 scenarios. It grows with every extra seller and scenario, and the Excel writer rebuilds the whole workbook in memory.
+- `--local` starts a throwaway loopback cluster with trust auth. It is not a shared production database, and it does not model multi-user load.
+
+## Verification
+
+Ran with Python 3.12.3 and PostgreSQL 16.16. This repository has no hosted demo.
 
 ```text
-python run.py --psql "<path-to-psql>" --local
-python -m unittest discover -s tests -v
-python scripts/render_figure.py
+$ python3 run.py --psql /usr/lib/postgresql/16/bin/psql --local
+ PostgreSQL 16.16 (Ubuntu 16.16-0ubuntu0.24.04.1) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit
+11 PostgreSQL assertions passed. Reports saved to /agent/repos/gtm-intelligence-funnel-diagnostics/outputs
+
+$ python3 -m unittest discover -s tests -v
+test_first_touch_order_and_id_tiebreak (test_pipeline.ReplayTest.test_first_touch_order_and_id_tiebreak) ... ok
+test_observation_cutoff_keeps_backlog_explicit (test_pipeline.ReplayTest.test_observation_cutoff_keeps_backlog_explicit) ... ok
+test_baseline_and_stress_signal (test_pipeline.ReportTest.test_baseline_and_stress_signal) ... ok
+test_validation_and_sla_coverage (test_pipeline.ReportTest.test_validation_and_sla_coverage) ... ok
+test_workbook_matches_postgresql_exports (test_pipeline.ReportTest.test_workbook_matches_postgresql_exports) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.066s
+
+OK
 ```
-
-`render_figure.py` redraws `assets/study.svg` and `assets/detail.svg` from `outputs/scenario_summary.csv` and `outputs/seller_capacity.csv`.
-
-The staged run used PostgreSQL 18.1 and passed 11 SQL checks and five Python tests.
-
-## Read the outputs
-
-| File | Business question |
-| --- | --- |
-| [Excel workbook](outputs/gtm_intelligence.xlsx) | Where should an operations reviewer start? Open Overview for formula-linked metrics, then follow the scenario, funnel, capacity, SLA, and quality-check tabs. |
-| [Funnel](outputs/funnel.csv) and [weekly funnel](outputs/funnel_weekly.csv) | Where do leads drop out, and how does conversion vary by segment and week? |
-| [Seller capacity](outputs/seller_capacity.csv) | Which queues need attention and where is capacity available? |
-| [Daily SLA](outputs/sla_daily.csv) and [SLA by segment](outputs/sla_segments.csv) | Which first-touch commitments are being missed? |
-| [Scenario comparison](outputs/scenario_summary.csv) | How do capacity and lead ordering change the results on the same cohort? |
-| [Validation](outputs/validation.csv) and [findings](outputs/findings.md) | Do the totals reconcile, and which actions follow from the replay? |
-
-[The runner](run.py) replays the source queues before PostgreSQL loads the outcomes into [temporary tables](sql/schema.sql) with primary keys and stage constraints. [The analysis SQL](sql/analysis.sql) uses grouping sets for funnel rollups, window functions for prior-stage conversion and rolling SLA signals, and percentiles for touch delays.
-
-## Findings
-
-- **Investigate concentrated backlog first.** FIFO with full capacity touched all 12,000 leads. At 25% capacity it left 1,195 open and triggered 84 daily SLA alerts. Five sellers held 682 of those open leads (57.1%). Use the seller ranking to identify queues for a shared-capacity pilot and monitor the backlog each day. [Seller capacity](outputs/seller_capacity.csv) · [Daily SLA](outputs/sla_daily.csv)
-- **Pair intent priority with a deadline rule.** At 25% capacity, intent ordering reduced the assessed breach rate from 45.73% to 19.98% without changing the 1,195-lead backlog. The lowest intent band’s breach rate rose from 46.42% to 53.53%. Pilot an overdue-first override and monitor SLA separately by intent band. [Scenario and cohort results](outputs/sla_segments.csv)
-- **Separate capacity and ordering decisions.** Raising the test capacity from 25% to 50% under FIFO reduced open backlog from 1,195 to nine. This comparison can guide which capacity levels to test in a pilot. The synthetic replay does not identify headcount or cost. [Scenario comparison](outputs/scenario_summary.csv)
-
-## Assumptions
-
-- The replay compares FIFO with intent ordering at 15%, 25%, 50%, 100%, and 125% of seller capacity. The lead cohort and outcome draws are shared across all ten scenarios.
-- The first-touch SLA is same-calendar-day for Enterprise and by the end of the next calendar day for other segments. An unworked lead is breached if its deadline passed by the end of the replay and pending otherwise. Breach rate divides breached leads by assessed leads, excluding pending deadlines.
-- Funnel conversion is relative to the prior stage. Lead-to-win conversion uses all arrivals. Wait time summarizes touched leads and should be read alongside backlog.
-- The monitor raises a signal when a full trailing seven-day window contains at least 30 due leads and at least 15% miss the deadline. That is an illustrative alert threshold.
-- Sales outcomes come from illustrative probabilities rather than a model fitted to production data. The replay supports operational hypotheses. It cannot estimate a causal change in revenue or establish production staffing targets.
-
-## Contribution and data disclosure
-
-Ishani Talukder selected the business question, defined the deliverables, and approved this release. AI assistants helped implement and document the project, execute checks, and verify outputs. The synthetic data and scenarios do not represent Salesforce or any employer.
-
-## Operational decision
-
-Start with the five sellers holding 57.1% of the FIFO backlog with 25% of baseline capacity. Review the oldest overdue leads, actual capacity and assignment patterns with those sellers. Intent priority lowered the aggregate SLA breach rate (45.73% to 19.98%) while increasing the low-intent rate (46.42% to 53.53%). Set an aging guardrail before proposing an intent-based routing policy. All results are simulated.
