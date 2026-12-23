@@ -1,6 +1,6 @@
 # Sales queue simulator
 
-[Live interactive demo](https://ishani-sales-queue.streamlit.app/) · [![Checks](https://github.com/arni1596/sales-queue-simulator/actions/workflows/check.yml/badge.svg)](https://github.com/arni1596/sales-queue-simulator/actions/workflows/check.yml)
+[Live calendar-day replay](https://ishani-sales-queue.streamlit.app/)
 
 This project takes a 90-day file of 12,000 synthetic leads, 600 accounts, and 30 sellers and replays first-touch queues under FIFO and intent priority at several capacity levels. It writes funnel, SLA, and seller-capacity tables plus an Excel workbook so a GTM team can see which queues stay open and which first-touch deadlines break.
 
@@ -49,22 +49,14 @@ The original SQL report was generated with Python 3.12.3 and PostgreSQL 16.16. T
 python -m unittest discover -s tests -v
 ```
 
-Original pipeline verification (before the interactive app):
+## Staffing sensitivity with business-hour deadlines
 
-```text
-$ python3 run.py --psql /usr/lib/postgresql/16/bin/psql --local
- PostgreSQL 16.16 (Ubuntu 16.16-0ubuntu0.24.04.1) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit
-11 PostgreSQL assertions passed. Reports saved to /agent/repos/gtm-intelligence-funnel-diagnostics/outputs
+The original PostgreSQL tables answer a calendar-day question. The staffing explorer uses a separate representative 90-day calendar with day zero as Monday. It retains each synthetic lead's assigned seller, arrival day and intent. Two arrival peaks, 8% unavailable seller-days and triangular handling time are explicit scenario inputs. Sellers work weekdays from 09:00 to 17:00; below baseline, reduce available minutes, and above baseline, reduce handling time as an equivalent effort assumption. A response counts at completion. Enterprise gets four business hours and other segments get eight. Unanswered leads with future deadlines remain pending.
 
-$ python3 -m unittest discover -s tests -v
-test_first_touch_order_and_id_tiebreak (test_pipeline.ReplayTest.test_first_touch_order_and_id_tiebreak) ... ok
-test_observation_cutoff_keeps_backlog_explicit (test_pipeline.ReplayTest.test_observation_cutoff_keeps_backlog_explicit) ... ok
-test_baseline_and_stress_signal (test_pipeline.ReportTest.test_baseline_and_stress_signal) ... ok
-test_validation_and_sla_coverage (test_pipeline.ReportTest.test_validation_and_sla_coverage) ... ok
-test_workbook_matches_postgresql_exports (test_pipeline.ReportTest.test_workbook_matches_postgresql_exports) ... ok
+Run `python business_hours.py` to regenerate [80 paired seed and policy results](outputs/business_hours_sensitivity.csv). The Streamlit explorer compares the mean and a 95% t interval across ten seeds. The intervals describe Monte Carlo variation conditional on the same lead roster and assumptions. The median uses touched leads and includes elapsed nights and weekends. The replay does not shift leads across sellers or preempt long tasks.
 
-----------------------------------------------------------------------
-Ran 5 tests in 0.066s
+At 50% nominal effort, the mean assessed miss rate was 38.1% for FIFO and 25.0% for intent priority. At baseline effort, 6.7% and 7.3%, respectively. The policy effect depends on the capacity setting; the explorer shows paired percentage-point differences by seed.
 
-OK
-```
+A queue can meet the overall service target while low-priority work waits. Compare overdue and open work, investigate where coverage disappears, and test a deadline safeguard before using intent to prioritize. Before estimating paid staffing, obtain timestamped arrivals, actual handling durations, working schedules, reassignment rules and contractual SLA definitions. No commercial impact is estimated.
+
+[Interview walkthrough](docs/interview.md)
