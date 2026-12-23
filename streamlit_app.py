@@ -1,6 +1,7 @@
 import pandas as pd
 import streamlit as st
 
+from business_hours import ROOT, interval
 from queue_report import load_inputs, simulate
 
 st.set_page_config(page_title="Sales queue simulator", layout="wide")
@@ -61,3 +62,21 @@ with st.expander("Assumptions and limits"):
              "This uses the original Python replay and the synthetic inputs in the repository. "
              "It does not connect to Salesforce, estimate actual staffing needs, or measure revenue impact.")
     st.markdown("[Source and PostgreSQL reference outputs](https://github.com/arni1596/sales-queue-simulator)")
+
+st.subheader("Business-hours staffing sensitivity")
+st.write("Compare ten workload and seller-availability draws per capacity setting. This model uses business-hour deadlines and variable handling times.")
+sensitivity = pd.read_csv(ROOT / "outputs" / "business_hours_sensitivity.csv")
+effort = st.select_slider("Available seller effort (% of nominal)", [50, 75, 100, 125], 75)
+subset = sensitivity[sensitivity["effort"].eq(effort / 100)]
+summary = []
+for policy_name, group in subset.groupby("policy"):
+    for metric, label in [("open", "Open leads"), ("breach_rate", "Assessed SLA miss share"),
+                          ("median_wait_hours", "Seed median response hours")]:
+        mean, low, high = interval(group[metric])
+        summary.append({"Policy": policy_name, "Metric": label, "Mean": mean, "95% lower": low, "95% upper": high})
+st.dataframe(pd.DataFrame(summary), hide_index=True)
+paired = subset.pivot(index="seed", columns="policy", values="breach_rate")
+mean, low, high = interval((paired["Intent"] - paired["FIFO"]) * 100)
+st.write(f"Intent minus FIFO: {mean:+.1f} percentage points (95% simulation interval {low:+.1f} to {high:+.1f}).")
+st.caption("Intervals describe variation in this simulated workload. Response hours include nights and weekends and cover touched leads.")
+st.download_button("Download the displayed seed results", subset.to_csv(index=False), "staffing_sensitivity.csv", "text/csv")

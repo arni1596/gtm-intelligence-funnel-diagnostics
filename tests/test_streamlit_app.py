@@ -14,6 +14,8 @@ class AppSmokeTest(unittest.TestCase):
         self.assertFalse(app.exception)
         self.assertEqual(app.metric[0].value, "0")
         app.radio[0].set_value("Intent").run(timeout=30)
+        app.select_slider[0].set_value(50).run(timeout=30)
+        self.assertTrue(any("Intent minus FIFO:" in item.value for item in app.markdown))
         self.assertFalse(app.exception)
 
 
